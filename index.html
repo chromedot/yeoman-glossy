@@ -1,0 +1,564 @@
+<title>YEOMAN Mk. I</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Barlow+Semi+Condensed:ital,wght@0,400;0,500;0,600;1,400&family=Share+Tech+Mono&display=swap">
+<style>
+  /* Single deliberate look: a 1960s starship bridge at night. */
+  :root {
+    color-scheme: dark;
+    --void: #05060b;
+    --panel: #0e1018;
+    --panel-2: #141725;
+    --line: #262a3b;
+    --text: #eceef6;
+    --muted: #9298ae;
+    --gold: #e9b93a;   /* command */
+    --blue: #5b9fe3;   /* sciences & medical */
+    --red: #e0453a;    /* operations, engineering, security */
+    --green: #46d17a;  /* console "ready" lamp */
+    --display: "Michroma", "Eurostile", "Arial Black", sans-serif;
+    --body: "Barlow Semi Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+    --mono: "Share Tech Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--void);
+    color: var(--text);
+    font: 400 1.125rem/1.55 var(--body);
+    padding-inline: 16px;
+    overflow-x: hidden;
+  }
+  #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  main { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  .eyebrow {
+    font: 400 0.72rem/1.4 var(--mono);
+    letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold);
+  }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
+  h2 { font-size: clamp(1.35rem, 3.6vw, 2.1rem); line-height: 1.2; letter-spacing: 0.02em; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding-block: clamp(64px, 12vw, 132px) 56px; display: grid; gap: 28px; }
+  .hero h1 { font-size: clamp(2rem, 7.4vw, 4.8rem); line-height: 1.08; letter-spacing: 0.01em; }
+  .hero h1 span { display: block; }
+  .hero h1 .frontier { color: var(--gold); }
+  .lede { max-width: 58ch; font-size: clamp(1.1rem, 2.2vw, 1.35rem); color: #d6d9e6; margin: 0; }
+  .lede em { color: var(--text); font-style: italic; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+  .price-chip {
+    font: 400 1.5rem/1 var(--display); color: var(--void); background: var(--gold);
+    padding: 14px 18px 12px; border-radius: 0 22px 22px 0;
+  }
+  .meta-line { font: 400 0.82rem/1.5 var(--mono); color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    font: 600 1rem/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 15px 22px; border-radius: 999px; text-decoration: none; cursor: pointer;
+    border: 2px solid var(--gold); background: transparent; color: var(--gold);
+    transition: background .2s, color .2s;
+  }
+  .btn:hover, .btn.primary { background: var(--gold); color: var(--void); }
+  .btn.primary:hover { background: #ffd35e; }
+
+  /* ---------- Captain's log ---------- */
+  .log {
+    margin-block: 24px 88px; max-width: 720px;
+    border-left: 3px solid var(--gold); padding: 6px 0 6px 22px;
+    font: 400 1.02rem/1.7 var(--mono); color: #cfd3e2;
+  }
+  .log strong { color: var(--gold); font-weight: 400; letter-spacing: 0.1em; }
+
+  /* ---------- Checklist ---------- */
+  .section { padding-block: 24px 88px; }
+  .section-head { display: grid; gap: 12px; margin-bottom: 28px; max-width: 64ch; }
+  .section-head p { margin: 0; color: var(--muted); }
+
+  .console {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: 28px 6px 28px 6px;
+    padding: clamp(16px, 3vw, 28px);
+    display: grid; gap: 28px;
+  }
+  .readout {
+    display: grid; gap: 12px;
+    padding-bottom: 22px; border-bottom: 1px dashed var(--line);
+  }
+  .readout-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+  .readout-label { font: 400 0.8rem/1 var(--mono); letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
+  .readout-num { font: 400 1.6rem/1 var(--display); font-variant-numeric: tabular-nums; }
+  .readout-num .of { color: var(--muted); font-size: 0.9rem; }
+  .segments { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; }
+  .seg { height: 12px; border-radius: 2px; background: #1c1f2d; transition: background .25s, box-shadow .25s; }
+  .seg.on[data-dept="cmd"] { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .seg.on[data-dept="sci"] { background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+  .seg.on[data-dept="ops"] { background: var(--red);  box-shadow: 0 0 10px var(--red); }
+  .readout-tools { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+  .tool {
+    font: 400 0.78rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+    background: none; border: 0; color: var(--muted); cursor: pointer; padding: 6px 0;
+  }
+  .tool:hover { color: var(--text); }
+
+  .stations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px 32px; }
+  .station { display: grid; gap: 10px; align-content: start; }
+  .station-name {
+    font: 400 0.74rem/1 var(--mono); letter-spacing: 0.24em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 10px; padding-bottom: 4px;
+  }
+  .station-name::before { content: ""; width: 26px; height: 8px; border-radius: 0 4px 4px 0; background: var(--dept); }
+  .station[data-dept="cmd"] { --dept: var(--gold); }
+  .station[data-dept="sci"] { --dept: var(--blue); }
+  .station[data-dept="ops"] { --dept: var(--red); }
+  .station-name { color: var(--dept); }
+
+  .check {
+    all: unset; box-sizing: border-box; cursor: pointer;
+    display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start;
+    padding: 14px; border-radius: 4px 18px 18px 4px;
+    background: rgba(255,255,255,0.02); border: 1px solid transparent;
+    transition: background .2s, border-color .2s;
+  }
+  .check:hover { background: rgba(255,255,255,0.045); }
+  .check:focus-visible { outline: 2px solid var(--dept); outline-offset: 2px; }
+  .check[aria-pressed="true"] { border-color: color-mix(in srgb, var(--dept) 45%, transparent); background: color-mix(in srgb, var(--dept) 7%, transparent); }
+  /* The TOS "jellybean" console lamp */
+  .lamp {
+    width: 44px; height: 30px; margin-top: 2px; border-radius: 8px 15px 15px 8px;
+    background: #1a1d2a; border: 1px solid #2d3246; position: relative;
+    transition: background .18s, box-shadow .18s;
+  }
+  .lamp::after {
+    content: ""; position: absolute; left: 7px; top: 5px; width: 14px; height: 5px; border-radius: 3px;
+    background: rgba(255,255,255,0.08);
+  }
+  .check[aria-pressed="true"] .lamp { background: var(--dept); border-color: var(--dept); box-shadow: 0 0 16px var(--dept), inset 0 -6px 10px rgba(0,0,0,0.25); }
+  .check[aria-pressed="true"] .lamp::after { background: rgba(255,255,255,0.55); }
+  .check-body { display: grid; gap: 4px; min-width: 0; }
+  .check-title { font: 600 1.15rem/1.25 var(--body); letter-spacing: 0.01em; }
+  .check-copy { color: #c3c7d6; font-size: 1.02rem; line-height: 1.45; }
+  .check-spec { font: 400 0.76rem/1.45 var(--mono); color: var(--muted); letter-spacing: 0.06em; }
+
+  .engage {
+    display: grid; gap: 14px; justify-items: start; padding: 22px; border-radius: 4px 24px 24px 4px;
+    background: color-mix(in srgb, var(--green) 9%, var(--panel)); border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
+  }
+  .engage .eyebrow { color: var(--green); }
+  .engage h3 { font-size: clamp(1.1rem, 3vw, 1.5rem); line-height: 1.3; }
+  .engage p { margin: 0; color: #cfe9d9; }
+  .engage .btn { border-color: var(--green); color: var(--void); background: var(--green); }
+  .engage .btn:hover { background: #71e39b; }
+
+  /* ---------- Specs ---------- */
+  .readout-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+  .robot { width: 100%; max-width: 300px; justify-self: center; height: auto; }
+  .specs { margin: 0; display: grid; gap: 0; }
+  .spec { display: grid; grid-template-columns: minmax(110px, 0.8fr) 2fr; gap: 16px; padding-block: 13px; border-bottom: 1px solid var(--line); }
+  .spec:first-child { border-top: 1px solid var(--line); }
+  .spec dt { font: 400 0.74rem/1.7 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue); }
+  .spec dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .spec dd b { font-weight: 600; }
+  .spec dd span { color: var(--muted); }
+
+  /* ---------- Pricing ---------- */
+  .pricing {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 56px);
+    border-top: 6px solid var(--gold); padding-top: 36px;
+  }
+  .big-price { font: 400 clamp(2.6rem, 9vw, 5.4rem)/1 var(--display); color: var(--gold); margin: 14px 0 12px; font-variant-numeric: tabular-nums; }
+  .finance { color: #d6d9e6; margin: 0 0 24px; max-width: 42ch; }
+  .includes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .includes li { display: grid; grid-template-columns: 18px 1fr; gap: 12px; align-items: baseline; }
+  .includes li::before { content: ""; width: 12px; height: 12px; border-radius: 0 6px 6px 0; background: var(--gold); transform: translateY(1px); }
+  .reserved { font: 400 0.9rem/1.5 var(--mono); color: var(--green); min-height: 1.5em; margin: 14px 0 0; }
+
+  footer { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding-block: 56px 48px; }
+  .fine { font: 400 0.78rem/1.7 var(--mono); color: #6f748a; max-width: 80ch; margin: 0; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @keyframes scan { 0%,100% { transform: translateX(-22px); } 50% { transform: translateX(22px); } }
+  .scanner { animation: scan 2.6s ease-in-out infinite; }
+
+  @media (max-width: 760px) {
+    .readout-grid, .pricing { grid-template-columns: 1fr; }
+    .robot { max-width: 220px; }
+    .spec { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scanner { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<main>
+  <header class="hero">
+    <p class="eyebrow">Galileo Domestic Works presents</p>
+    <h1><span>Laundry.</span><span class="frontier">The final frontier.</span></h1>
+    <p class="lede">These are the voyages of <em>YEOMAN Mk.&nbsp;I</em>. Its continuing mission: to seek out wrinkled shirts, to reunite lost socks, to boldly fold where no one has folded before.</p>
+    <div class="hero-meta">
+      <span class="price-chip">$30,000</span>
+      <span class="meta-line">Home folding unit · 168 cm · Lives in your quarters</span>
+    </div>
+    <div class="ctas">
+      <a class="btn primary" href="#checklist">Run the readiness check</a>
+      <a class="btn" href="#specs">Technical readout</a>
+    </div>
+  </header>
+
+  <p class="log"><strong>CAPTAIN'S LOG, SUPPLEMENTAL.</strong> The chair in the corner of my quarters has vanished beneath three weeks of clean laundry. The crew has started calling it "the Nebula." Sensors show at least four unmatched socks inside. I have authorized the purchase of a Yeoman. Whatever it costs.</p>
+
+  <section class="section" id="checklist" aria-labelledby="checklist-h">
+    <div class="section-head">
+      <p class="eyebrow">Pre-deployment checklist</p>
+      <h2 id="checklist-h">All stations, report readiness.</h2>
+      <p>Thirteen checks before YEOMAN reports for duty in your quarters. Light each station's lamp as you confirm it.</p>
+    </div>
+
+    <div class="console">
+      <div class="readout" aria-live="polite">
+        <div class="readout-top">
+          <span class="readout-label">Ship's readiness</span>
+          <span class="readout-num"><span id="count">00</span> <span class="of">/ 13 stations</span></span>
+        </div>
+        <div class="segments" id="segments" aria-hidden="true"></div>
+        <div class="readout-tools">
+          <button class="tool" type="button" id="sound-toggle" aria-pressed="true">Console chirps: on</button>
+          <button class="tool" type="button" id="reset">Reset all stations</button>
+        </div>
+      </div>
+
+      <div class="stations" id="stations">
+        <div class="station" data-dept="cmd">
+          <p class="station-name">Command</p>
+          <button class="check" type="button" aria-pressed="false" id="c-chair" data-dept="cmd">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Captain's chair cleared</span>
+              <span class="check-copy">A chair is not a closet. YEOMAN puts away everything draped over it within four hours of activation.</span>
+              <span class="check-spec">Lifts 18 kg · Reaches 2.1 m shelves</span>
+            </span>
+          </button>
+          <button class="check" type="button" aria-pressed="false" id="c-prime" data-dept="cmd">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Prime Directive acknowledged</span>
+              <span class="check-copy">YEOMAN never interferes with your "clean-ish" pile. It will wait for a direct order, and it won't judge you for how long that takes.</span>
+              <span class="check-spec">No-fold zones · Set per room</span>
+            </span>
+          </button>
+          <button class="check" type="button" aria-pressed="false" id="c-orders" data-dept="cmd">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Standing orders logged</span>
+              <span class="check-copy">"Make it so" works. Tell it once how your drawers are laid out, and it remembers where every garment goes.</span>
+              <span class="check-spec">Voice or app · 40 drawer maps</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="station" data-dept="sci">
+          <p class="station-name">Science &amp; Sickbay</p>
+          <button class="check" type="button" aria-pressed="false" id="c-scan" data-dept="sci">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Fabric scan complete</span>
+              <span class="check-copy">A hyperspectral scanner in each palm identifies the fiber before touching it: velour, velvet, merino and more. It can read care labels that have faded.</span>
+              <span class="check-spec">212 fibers catalogued</span>
+            </span>
+          </button>
+          <button class="check" type="button" aria-pressed="false" id="c-socks" data-dept="sci">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Sock pairing: logical</span>
+              <span class="check-copy">Fascinating. Matches socks by weave, wear and stretch. The socks it can't match are presumed lost behind the dryer.</span>
+              <span class="check-spec">99.97% pairing certainty</span>
+            </span>
+          </button>
+          <button class="check" type="button" aria-pressed="false" id="c-kobayashi" data-dept="sci">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Fitted sheet: Kobayashi Maru</span>
+              <span class="check-copy">Long considered a no-win scenario. Our engineers didn't accept that, so YEOMAN changed the conditions of the test.</span>
+              <span class="check-spec">Crisp rectangle · 41 seconds</span>
+            </span>
+          </button>
+          <button class="check" type="button" aria-pressed="false" id="c-doctor" data-dept="sci">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">"I'm a folder, not a dry cleaner"</span>
+              <span class="check-copy">It won't press your dress uniform, and it knows it. Delicates and dry-clean-only items go to a separate basket, with a note.</span>
+              <span class="check-spec">Auto-triage · Hand-wash alerts</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="station" data-dept="ops">
+          <p class="station-name">Engineering &amp; Security</p>
+          <button class="check" type="button" aria-pressed="false" id="c-redshirts" data-dept="ops">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Red shirts separated</span>
+              <span class="check-copy">Always. Every load. We've all seen what happens to red shirts, and we've seen what they do to your whites.</span>
+              <span class="check-spec">Colorfast check on every garment</span>
+            </span>
+          </button>
+          <button class="check" type="button" aria-pressed="false" id="c-tribble" data-dept="ops">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Tribble sweep</span>
+              <span class="check-copy">Each load gets an optical sweep for small furry intruders: cats, hamsters, the occasional tribble. Nothing alive gets folded.</span>
+              <span class="check-spec">Thermal + motion detection</span>
+            </span>
+          </button>
+          <button class="check" type="button" aria-pressed="false" id="c-shields" data-dept="ops">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Shields up</span>
+              <span class="check-copy">An electrostatic deflector removes pet hair from each garment before it's folded.</span>
+              <span class="check-spec">Captures 96% of loose fur</span>
+            </span>
+          </button>
+          <button class="check" type="button" aria-pressed="false" id="c-lint" data-dept="ops">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Lint trap at optimal</span>
+              <span class="check-copy">"She cannae take much more, Captain." YEOMAN empties your dryer's lint trap before every run, then tells you about it in a Scottish accent (optional).</span>
+              <span class="check-spec">Fire-risk sensor included</span>
+            </span>
+          </button>
+          <button class="check" type="button" aria-pressed="false" id="c-power" data-dept="ops">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Power coupling secured</span>
+              <span class="check-copy">A standard wall outlet does the job. No dilithium required.</span>
+              <span class="check-spec">120 V · 340 W folding · 4 W docked</span>
+            </span>
+          </button>
+          <button class="check" type="button" aria-pressed="false" id="c-door" data-dept="ops">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="check-body">
+              <span class="check-title">Doorways cleared for passage</span>
+              <span class="check-copy">YEOMAN walks between rooms and can't beam. Your doorways should be at least 71 cm wide.</span>
+              <span class="check-spec">Stairs: yes · Ladders: no</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="engage" id="engage" hidden>
+        <p class="eyebrow">All stations report ready</p>
+        <h3>Your quarters are cleared for YEOMAN.</h3>
+        <p>Helm reports a clear course to a folded future.</p>
+        <button class="btn" type="button" id="engage-btn">Engage</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="specs" aria-labelledby="specs-h">
+    <div class="section-head">
+      <p class="eyebrow" style="color: var(--blue)">Technical readout</p>
+      <h2 id="specs-h">Built like a starship. Gentle as a Vulcan mind meld.</h2>
+    </div>
+    <div class="readout-grid">
+      <svg class="robot" viewBox="0 0 220 360" role="img" aria-label="Line drawing of YEOMAN: a tall, slim robot with a domed head, a scanning visor, a tapered torso and long folding arms">
+        <defs>
+          <clipPath id="visor"><rect x="72" y="52" width="76" height="16" rx="8"/></clipPath>
+        </defs>
+        <!-- head -->
+        <path d="M60 78 Q60 20 110 20 Q160 20 160 78 Z" fill="#141725" stroke="#9298ae" stroke-width="2"/>
+        <rect x="72" y="52" width="76" height="16" rx="8" fill="#05060b" stroke="#262a3b"/>
+        <g clip-path="url(#visor)"><rect class="scanner" x="98" y="52" width="24" height="16" rx="8" fill="#e9b93a"/></g>
+        <rect x="100" y="78" width="20" height="14" fill="#262a3b"/>
+        <!-- torso -->
+        <path d="M58 92 H162 L148 212 H72 Z" fill="#141725" stroke="#9298ae" stroke-width="2"/>
+        <rect x="84" y="112" width="52" height="8" rx="4" fill="#e9b93a"/>
+        <circle cx="92" cy="140" r="6" fill="#e0453a"/>
+        <circle cx="110" cy="140" r="6" fill="#5b9fe3"/>
+        <circle cx="128" cy="140" r="6" fill="#46d17a"/>
+        <path d="M84 168 H136 M88 182 H132" stroke="#262a3b" stroke-width="3"/>
+        <!-- arms -->
+        <path d="M58 100 L32 176 L40 246" fill="none" stroke="#9298ae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M162 100 L188 176 L180 246" fill="none" stroke="#9298ae" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="26" y="244" width="28" height="12" rx="6" fill="#5b9fe3"/>
+        <rect x="166" y="244" width="28" height="12" rx="6" fill="#5b9fe3"/>
+        <!-- a folded shirt it's holding -->
+        <rect x="52" y="230" width="116" height="22" rx="3" fill="#e0453a" opacity="0.9"/>
+        <path d="M100 230 L110 240 L120 230" fill="none" stroke="#05060b" stroke-width="2"/>
+        <!-- legs -->
+        <path d="M86 212 L80 330 M134 212 L140 330" stroke="#9298ae" stroke-width="9" stroke-linecap="round"/>
+        <rect x="62" y="328" width="36" height="12" rx="6" fill="#262a3b" stroke="#9298ae"/>
+        <rect x="122" y="328" width="36" height="12" rx="6" fill="#262a3b" stroke="#9298ae"/>
+      </svg>
+
+      <dl class="specs">
+        <div class="spec"><dt>Height</dt><dd><b>168 cm</b> <span>· About the height of a yeoman, not a Horta</span></dd></div>
+        <div class="spec"><dt>Mass</dt><dd><b>64 kg</b> <span>· Floor-safe footpads</span></dd></div>
+        <div class="spec"><dt>Fold rate</dt><dd><b>1 garment every 9 seconds</b> <span>· a full 8 kg dryer load in 22 minutes</span></dd></div>
+        <div class="spec"><dt>Fold styles</dt><dd><b>7</b> <span>· From retail-flat to military roll to "fits in a duffel"</span></dd></div>
+        <div class="spec"><dt>Sensors</dt><dd><b>4 hyperspectral cameras, 2 tactile palms</b> <span>· A tricorder for your wardrobe</span></dd></div>
+        <div class="spec"><dt>Noise</dt><dd><b>38 dB</b> <span>· Quieter than a Vulcan considering your question</span></dd></div>
+        <div class="spec"><dt>Runtime</dt><dd><b>6 hours per charge</b> <span>· Returns to its dock on its own</span></dd></div>
+        <div class="spec"><dt>Warranty</dt><dd><b>5 years</b> <span>· One full mission</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="price-h">
+    <div class="pricing">
+      <div>
+        <p class="eyebrow">Commission your Yeoman</p>
+        <h2 id="price-h" class="sr">Pricing</h2>
+        <p class="big-price">$30,000</p>
+        <p class="finance">Or $549 a month for 60 months. That's a five-year mission, and you never fold another fitted sheet.</p>
+        <button class="btn primary" type="button" id="reserve">Hail a Galileo specialist</button>
+        <p class="reserved" id="reserved" aria-live="polite"></p>
+      </div>
+      <ul class="includes">
+        <li><span>Delivery and a calibration visit, where we map every drawer, shelf and hanger in your quarters</span></li>
+        <li><span>Fold-pattern updates for life, including new fabrics as the fashion industry invents them</span></li>
+        <li><span>A companion app that tells you when each load is done: "Load three is folded, Captain."</span></li>
+        <li><span>One (1) spare gripper, in case of Klingons</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="fine">YEOMAN Mk. I is a concept product. It doesn't exist yet, and neither does Galileo Domestic Works. Specifications, pricing and financing are illustrative. Transporter delivery isn't available, so YEOMAN arrives by truck like everything else. This is an affectionate homage and is not affiliated with or endorsed by any starship, Federation, studio or television network.</p>
+</footer>
+
+<script>
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Starfield (drifts; goes to warp on Engage) ---------- */
+  const cv = document.getElementById('stars');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, stars = [];
+  let speed = 0.0009, target = 0.0009, warpUntil = 0;
+  const N = 420;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function spawn(s, fresh) {
+    s.x = (Math.random() - 0.5) * 2;
+    s.y = (Math.random() - 0.5) * 2;
+    s.z = fresh ? Math.random() : 1;
+    s.pz = s.z;
+    s.hue = Math.random() < 0.08 ? (Math.random() < 0.5 ? '#e9b93a' : '#5b9fe3') : '#eceef6';
+    return s;
+  }
+  for (let i = 0; i < N; i++) stars.push(spawn({}, true));
+  function frame(t) {
+    if (warpUntil && t > warpUntil) { target = 0.0009; warpUntil = 0; }
+    speed += (target - speed) * 0.04;
+    ctx.fillStyle = speed > 0.004 ? 'rgba(5,6,11,0.35)' : '#05060b';
+    ctx.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, scale = Math.max(W, H) * 0.5;
+    for (const s of stars) {
+      s.pz = s.z;
+      s.z -= speed;
+      if (s.z <= 0.02) { spawn(s, false); continue; }
+      const x = cx + (s.x / s.z) * scale, y = cy + (s.y / s.z) * scale;
+      if (x < -50 || x > W + 50 || y < -50 || y > H + 50) { spawn(s, false); continue; }
+      const px = cx + (s.x / s.pz) * scale, py = cy + (s.y / s.pz) * scale;
+      const r = Math.max(0.4, (1 - s.z) * 1.8);
+      ctx.strokeStyle = s.hue; ctx.fillStyle = s.hue;
+      ctx.globalAlpha = Math.min(1, (1 - s.z) * 1.4);
+      if (speed > 0.003) {
+        ctx.lineWidth = r; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); if (reduce) frame(0); });
+  if (reduce) frame(0); else requestAnimationFrame(frame);
+
+  /* ---------- Console chirps ---------- */
+  let audio = null, soundOn = true;
+  function chirp(up) {
+    if (!soundOn) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
+      o.type = 'sine';
+      o.frequency.setValueAtTime(up ? 1250 : 1700, now);
+      o.frequency.exponentialRampToValueAtTime(up ? 1900 : 900, now + 0.09);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+      o.connect(g).connect(audio.destination); o.start(now); o.stop(now + 0.13);
+    } catch (e) {}
+  }
+  const soundBtn = document.getElementById('sound-toggle');
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.textContent = 'Console chirps: ' + (soundOn ? 'on' : 'off');
+  });
+
+  /* ---------- Checklist ---------- */
+  const KEY = 'yeoman-checklist-v1';
+  const checks = [...document.querySelectorAll('.check')];
+  const segWrap = document.getElementById('segments');
+  const segs = checks.map(c => {
+    const s = document.createElement('span');
+    s.className = 'seg'; s.dataset.dept = c.dataset.dept; segWrap.appendChild(s); return s;
+  });
+  const countEl = document.getElementById('count');
+  const engage = document.getElementById('engage');
+
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  checks.forEach(c => { if (saved[c.id]) c.setAttribute('aria-pressed', 'true'); });
+
+  function render() {
+    let n = 0; const state = {};
+    checks.forEach((c, i) => {
+      const on = c.getAttribute('aria-pressed') === 'true';
+      segs[i].classList.toggle('on', on);
+      if (on) { n++; state[c.id] = 1; }
+    });
+    countEl.textContent = String(n).padStart(2, '0');
+    engage.hidden = n !== checks.length;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    return n;
+  }
+  checks.forEach(c => c.addEventListener('click', () => {
+    const on = c.getAttribute('aria-pressed') !== 'true';
+    c.setAttribute('aria-pressed', String(on));
+    chirp(on);
+    if (render() === checks.length) setTimeout(() => chirp(true), 140);
+  }));
+  document.getElementById('reset').addEventListener('click', () => {
+    checks.forEach(c => c.setAttribute('aria-pressed', 'false'));
+    chirp(false); render();
+  });
+  document.getElementById('engage-btn').addEventListener('click', () => {
+    chirp(true);
+    if (reduce) return;
+    target = 0.03; warpUntil = performance.now() + 2600;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  render();
+
+  /* ---------- Reserve ---------- */
+  document.getElementById('reserve').addEventListener('click', () => {
+    chirp(true);
+    document.getElementById('reserved').textContent =
+      'Hailing frequencies open… This is a concept, so nobody is on the other end yet. Please stand by for the 2030s.';
+  });
+})();
+</script>
